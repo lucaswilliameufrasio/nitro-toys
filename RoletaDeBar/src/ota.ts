@@ -18,6 +18,9 @@ export const OTA_CONFIG = {
   version: '1.0.0',
 }
 
+/** iOS restarts the runtime in place; Android needs the app reopened. */
+export const CAN_RELOAD_IN_PLACE = OTA_CONFIG.platform === 'ios'
+
 export type UpdateInfo = {
   version: string
   sha256: string

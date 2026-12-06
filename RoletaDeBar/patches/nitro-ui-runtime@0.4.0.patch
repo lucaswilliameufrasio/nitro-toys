@@ -1,0 +1,25 @@
+diff --git a/android/src/main/java/com/margelo/nitroui/runtime/NitroActivity.kt b/android/src/main/java/com/margelo/nitroui/runtime/NitroActivity.kt
+index a7b16bd8b6aa9c7217cf0bab3f74abb12a127a80..333f15b3f68b937524a412f2ebadd344744c3ad2 100644
+--- a/android/src/main/java/com/margelo/nitroui/runtime/NitroActivity.kt
++++ b/android/src/main/java/com/margelo/nitroui/runtime/NitroActivity.kt
+@@ -60,11 +60,19 @@ open class NitroActivity : AppCompatActivity() {
+     if (BuildConfig.DEBUG) DevServerStart.start(this) else startBundled()
+   }
+ 
++  /**
++   * Loads the app's JavaScript into a fresh runtime.
++   * Override to run a bundle downloaded at runtime (over-the-air updates).
++   */
++  protected open fun evaluateAppBundle(runtime: JSRuntime) {
++    runtime.evaluateAsset(applicationContext.assets, bundleAsset)
++  }
++
+   private fun startBundled() {
+     session.close()
+     val runtime = JSRuntime(this)
+     session.runtime = runtime
+-    runtime.evaluateAsset(applicationContext.assets, bundleAsset)
++    evaluateAppBundle(runtime)
+     val window = HybridApplication.createWindow()
+     session.window = window
+     window.makeKeyAndVisible()

@@ -37,6 +37,18 @@ lançamento, baixa o bundle quando há versão nova, confere o sha256 e grava em
 <img src="./docs/ota-banner.png" width="320" alt="Faixa preta no topo: ATUALIZAÇÃO 1.5.0, baixada e verificada, com os botões depois e reabrir" />
 <img src="./docs/ota-reaberto.png" width="320" alt="Depois de tocar em reabrir, a faixa some e o subtítulo vira 'arraste ou toque · bundle novo': mesmo binário, bundle novo, sem reabrir o app" />
 
+Android usa o mesmo contrato e o mesmo `src/ota.ts`. Como o runtime não expõe reinício de runtime,
+a faixa troca o botão por `entendi` e o texto por "aplica ao reabrir o app":
+
+<img src="./docs/ota-android-banner.png" width="320" alt="Emulador Android: faixa ATUALIZAÇÃO 1.2.0, aplica ao reabrir o app, botão entendi" />
+<img src="./docs/ota-android-aplicado.png" width="320" alt="Depois de fechar e abrir: subtítulo arraste · bundle android v2, faixa sumiu" />
+
+No Android o gancho é o `MainActivity.evaluateAppBundle`, que carrega o arquivo guardado com
+`JSRuntime.evaluateFile` e cai no asset do APK quando não há update. Esse método não existe no
+runtime 0.4: vem do patch local em `patches/nitro-ui-runtime@0.4.0.patch` (quatro linhas, candidato
+a upstream). O acesso em texto claro ao servidor local fica restrito ao host no
+`network_security_config.xml`.
+
 O caminho de "aplicar no próximo launch" também foi exercitado (`docs/ota-aplicado.png`). O toque em
 `reabrir` foi dado de verdade no simulador, via `serve-sim tap` — não é só o launch que troca de
 bundle: o runtime reinicia no lugar e o app remonta com o código novo.

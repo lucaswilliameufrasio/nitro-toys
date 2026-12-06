@@ -24,5 +24,8 @@
   "devDependencies": {
     "@types/react": "19.3.0",
     "typescript": "7.0.2"
+  },
+  "patchedDependencies": {
+    "nitro-ui-runtime@0.4.0": "patches/nitro-ui-runtime@0.4.0.patch"
   }
 }

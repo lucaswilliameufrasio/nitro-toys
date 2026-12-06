@@ -10,7 +10,7 @@ import {
   useSafeAreaInsets,
 } from 'nitro-ui-renderer'
 import { color, radius, space, type } from './theme'
-import { applyNow, checkForUpdate, downloadUpdate, type UpdateInfo } from './ota'
+import { CAN_RELOAD_IN_PLACE, applyNow, checkForUpdate, downloadUpdate, type UpdateInfo } from './ota'
 
 const NAMES = ['Lucas', 'Ana', 'Bia', 'Caio', 'Duda', 'Léo', 'Nanda', 'Rafa']
 const SEGMENT = 360 / NAMES.length
@@ -142,7 +142,13 @@ export function App() {
 
   const reopenUpdate = useMemo(() => {
     const recognizer = new TapGestureRecognizer()
-    recognizer.onTap = () => applyNow()
+    recognizer.onTap = () => {
+      if (CAN_RELOAD_IN_PLACE) {
+        applyNow()
+        return
+      }
+      setUpdatePending(true)
+    }
     return recognizer
   }, [])
 
@@ -174,25 +180,27 @@ export function App() {
               {`ATUALIZAÇÃO ${update.version}`}
             </Text>
             <Text fontSize={type.label} color={color.onLcd} numberOfLines={1} iosRenderer="core-text">
-              baixada e verificada
+              {CAN_RELOAD_IN_PLACE ? 'baixada e verificada' : 'aplica ao reabrir o app'}
             </Text>
           </View>
-          <View
-            layout={{ paddingHorizontal: space.m, paddingVertical: 8 }}
-            style={{ background: 0x2a241cff, cornerRadius: radius.pill }}
-            gestureRecognizers={[dismissUpdate]}
-          >
-            <Text fontSize={type.label} fontWeight="semibold" color={color.onLcd} numberOfLines={1} iosRenderer="core-text">
-              depois
-            </Text>
-          </View>
+          {CAN_RELOAD_IN_PLACE ? (
+            <View
+              layout={{ paddingHorizontal: space.m, paddingVertical: 8 }}
+              style={{ background: 0x2a241cff, cornerRadius: radius.pill }}
+              gestureRecognizers={[dismissUpdate]}
+            >
+              <Text fontSize={type.label} fontWeight="semibold" color={color.onLcd} numberOfLines={1} iosRenderer="core-text">
+                depois
+              </Text>
+            </View>
+          ) : null}
           <View
             layout={{ paddingHorizontal: space.m, paddingVertical: 8 }}
             style={{ background: color.accent, cornerRadius: radius.pill }}
             gestureRecognizers={[reopenUpdate]}
           >
             <Text fontSize={type.label} fontWeight="bold" color={color.onAccent} numberOfLines={1} iosRenderer="core-text">
-              reabrir
+              {CAN_RELOAD_IN_PLACE ? 'reabrir' : 'entendi'}
             </Text>
           </View>
         </View>
