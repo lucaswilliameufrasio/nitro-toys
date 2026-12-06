@@ -1,0 +1,8 @@
+node_modules/
+.nitro/
+.build/
+.swiftpm/
+DerivedData/
+Pods/
+*.mov
+.DS_Store
