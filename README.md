@@ -86,6 +86,25 @@ bun run start          # dev server
 bun run nitro-ui ios --device 4642F4EE-150E-4144-8EFE-B94B6D20C4E0
 ```
 
+## Versões
+
+Pinadas em `mise.toml` e no projeto nativo. Fonte: upstream consultado em 2026-12-06.
+
+| Componente | Versão | Por quê |
+|---|---|---|
+| NitroUI (cli/renderer/core/runtime) | **0.4.0** | última no npm |
+| React | **19.3.0** | 19.3.1 é a última; segurada até um rebuild dos dois apps (sem advisory) |
+| TypeScript | **7.0.2** | última |
+| Bun | **1.4.5** | `mise.toml` |
+| Node | **26.14.0** | LTS do dia; `serve-sim` (toque no iOS) exige ≥ 24.21 |
+| JDK | **Corretto 17.0.21.1.2** | o plugin Gradle do NitroUI exige toolchain 17; com 21 o build falha |
+| Xcode / iOS | **27.2** / **27.0** | não pinável por mise; documentado |
+| Android | compileSdk **36**, build-tools **36.0.0**, NDK **29.0.14206865**, CMake **3.22.1** | fixados em `android/app/build.gradle.kts` |
+
+```sh
+mise install   # bun, node, java
+```
+
 ## Hashes dos fontes
 
 ```

@@ -1,0 +1,5 @@
+# Toolchain dos três apps. Instale com `mise install` e rode `bun install` em cada app.
+[tools]
+bun = "1.4.5"
+node = "26.14.0"                 # serve-sim (toque no simulador iOS) exige >= 24.21
+java = "corretto-17.0.21.1.2"    # o plugin Gradle do NitroUI exige toolchain 17; 21 falha
