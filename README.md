@@ -8,7 +8,7 @@ Cada app tem o seu README, com screenshot, o que é, para que serve e o que ele 
 
 | # | App | Para que serve | Tese que testa |
 |---|-----|----------------|----------------|
-| 1 | [`RoletaDeBar`](./RoletaDeBar/README.md) | decidir quem paga a conta | gesto → rotação nativa sem commit do React por frame |
+| 1 | [`RoletaDeBar`](./RoletaDeBar/README.md) | decidir quem paga a conta | gesto → rotação nativa sem commit do React por frame · cliente OTA completo |
 | 2 | [`RachaDeDigitacao`](./RachaDeDigitacao/README.md) | corrida de digitação + medidor de latência | `TextInput` síncrono, `onBeforeTextChange`, latência de tecla→commit |
 | 3 | [`MpcDeBolso`](./MpcDeBolso/README.md) | drum machine de bolso | módulo nativo (Nitro) de áudio + 16 vozes sintetizadas |
 

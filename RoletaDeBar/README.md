@@ -28,6 +28,24 @@ papel cartão, o visor preto e um único botão vermelho.
 - A roleta gira uma vez sozinha ao abrir, só para mostrar que está viva.
 - O visor mostra `GIROS · RENDERS` — o número de giros e quantas vezes o React re-renderizou.
 
+## Atualização over-the-air
+
+O app checa o manifesto do [pocket-ota](https://github.com/lucaswilliameufrasio/pocket-ota) no
+lançamento, baixa o bundle quando há versão nova, confere o sha256 e grava em
+`Application Support/ota/main.hbc`. O binário nunca muda: só o bytecode Hermes viaja.
+
+<img src="./docs/ota-banner.png" width="320" alt="Faixa preta no topo: ATUALIZAÇÃO 1.2.0, baixada e verificada, com os botões depois e reabrir" />
+<img src="./docs/ota-aplicado.png" width="320" alt="Depois de reabrir, o subtítulo passa a dizer 'arraste ou toque · bundle novo', provando que o bundle novo está rodando no mesmo binário" />
+
+- `Modules/Ota` (Nitro, Swift): `store(bytes:)` grava atômico, `installedVersion()`/`setInstalledVersion()`
+  lembram qual bundle está no disco, `reload()` pede a reinicialização do runtime.
+- `src/ota.ts`: manifesto → download → `sha256` em JS puro (Hermes não tem `crypto.subtle`) → grava.
+- `ios/NitroUI/OtaLoader.swift`: um `DevLoader` que escolhe entre o bundle guardado e o embutido. É o
+  único gancho público do runtime que deixa o app escolher o arquivo e ainda deixa o framework montar
+  a raiz — no launch e no reload.
+- O servidor esconde updates que exigem binário novo (`minNative`), então mudança nativa continua
+  sendo build na loja.
+
 ## O que ele demonstra no NitroUI
 
 - `PanGestureRecognizer` → `view.setRotation()` direto no callback nativo: **a roleta segue o dedo

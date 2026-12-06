@@ -10,6 +10,7 @@ import {
   useSafeAreaInsets,
 } from 'nitro-ui-renderer'
 import { color, radius, space, type } from './theme'
+import { applyNow, checkForUpdate, downloadUpdate, type UpdateInfo } from './ota'
 
 const NAMES = ['Lucas', 'Ana', 'Bia', 'Caio', 'Duda', 'Léo', 'Nanda', 'Rafa']
 const SEGMENT = 360 / NAMES.length
@@ -40,6 +41,8 @@ export function App() {
   const [spins, setSpins] = useState(0)
   const [history, setHistory] = useState<number[]>([])
   const [spinning, setSpinning] = useState(false)
+  const [update, setUpdate] = useState<UpdateInfo | null>(null)
+  const [updatePending, setUpdatePending] = useState(false)
 
   function spin(velocityX: number) {
     if (running.current || wheel.current === null) {
@@ -110,6 +113,39 @@ export function App() {
     return () => clearTimeout(timer)
   }, [])
 
+  useEffect(() => {
+    let alive = true
+    void (async () => {
+      try {
+        const info = await checkForUpdate()
+        if (!alive || info === null) {
+          return
+        }
+        await downloadUpdate(info)
+        if (alive) {
+          setUpdate(info)
+        }
+      } catch (error) {
+        console.log('[ota]', String(error))
+      }
+    })()
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  const dismissUpdate = useMemo(() => {
+    const recognizer = new TapGestureRecognizer()
+    recognizer.onTap = () => setUpdatePending(true)
+    return recognizer
+  }, [])
+
+  const reopenUpdate = useMemo(() => {
+    const recognizer = new TapGestureRecognizer()
+    recognizer.onTap = () => applyNow()
+    return recognizer
+  }, [])
+
   const chosen = winner === null ? null : NAMES[winner]
 
   return (
@@ -122,6 +158,46 @@ export function App() {
       }}
       style={{ background: color.canvas }}
     >
+      {update !== null && !updatePending ? (
+        <View
+          layout={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: space.m,
+            padding: space.m,
+            marginBottom: space.m,
+          }}
+          style={{ background: color.lcd, cornerRadius: radius.card }}
+        >
+          <View layout={{ flex: 1 }}>
+            <Text fontSize={type.micro} fontWeight="bold" color={color.accent} numberOfLines={1} iosRenderer="core-text">
+              {`ATUALIZAÇÃO ${update.version}`}
+            </Text>
+            <Text fontSize={type.label} color={color.onLcd} numberOfLines={1} iosRenderer="core-text">
+              baixada e verificada
+            </Text>
+          </View>
+          <View
+            layout={{ paddingHorizontal: space.m, paddingVertical: 8 }}
+            style={{ background: 0x2a241cff, cornerRadius: radius.pill }}
+            gestureRecognizers={[dismissUpdate]}
+          >
+            <Text fontSize={type.label} fontWeight="semibold" color={color.onLcd} numberOfLines={1} iosRenderer="core-text">
+              depois
+            </Text>
+          </View>
+          <View
+            layout={{ paddingHorizontal: space.m, paddingVertical: 8 }}
+            style={{ background: color.accent, cornerRadius: radius.pill }}
+            gestureRecognizers={[reopenUpdate]}
+          >
+            <Text fontSize={type.label} fontWeight="bold" color={color.onAccent} numberOfLines={1} iosRenderer="core-text">
+              reabrir
+            </Text>
+          </View>
+        </View>
+      ) : null}
+
       <View layout={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         <Text fontSize={type.micro} fontWeight="semibold" color={color.inkSoft} numberOfLines={1} iosRenderer="core-text">
           RODÍZIO
