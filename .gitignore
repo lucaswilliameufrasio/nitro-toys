@@ -6,3 +6,4 @@ DerivedData/
 Pods/
 *.mov
 .DS_Store
+.ref/
