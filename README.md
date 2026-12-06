@@ -57,6 +57,8 @@ de uma linha que ainda não foi feita.
   A captura revelou um bug de contraste: a faixa preta invertia para creme (a cor do fundo) e o pad
   desaparecia — corrigido, pressionado agora escurece sempre.
 - Roleta: giro completo, parada centrada no ponteiro, vencedor no visor, na grade e no histórico.
+- Toque real no simulador (`serve-sim tap`, coordenadas normalizadas): `reabrir` do OTA trocou o
+  bundle no mesmo binário e remontou o app; pad `SNARE` do MPC tocou a voz nativa em 6,14 ms.
 - Roleta (giro): `simctl recordVideo` + amostragem a 10 fps → 10 frames consecutivos com movimento
   (28–31 de diferença média na região da roleta entre frames vizinhas), ~1 s de rotação contínua
   capturada em `RoletaDeBar/docs/girando*.png`.

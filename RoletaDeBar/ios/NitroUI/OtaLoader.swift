@@ -13,6 +13,10 @@ final class OtaLoader: DevLoader {
   private var runtime: JSRuntime?
 
   func showLauncher(onAppLoaded: @escaping () -> Void) {
+    // A reload leaves the previous runtime's window on screen; hide it so the
+    // new bundle starts on a clean surface instead of under a stale layer.
+    dismissExistingWindows()
+
     let runtime = JSRuntime()
     self.runtime = runtime
 
@@ -43,6 +47,15 @@ final class OtaLoader: DevLoader {
   private func runShipped(_ runtime: JSRuntime) throws {
     let url = Bundle.main.bundleURL.appendingPathComponent("main.hbc")
     _ = try runtime.runJavaScript(fromFileURL: url, sourceURL: url)
+  }
+
+  private func dismissExistingWindows() {
+    for scene in UIApplication.shared.connectedScenes {
+      guard let windowScene = scene as? UIWindowScene else { continue }
+      for window in windowScene.windows {
+        window.isHidden = true
+      }
+    }
   }
 
   static func storedBundleURL() -> URL? {

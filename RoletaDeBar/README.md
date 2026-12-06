@@ -34,8 +34,16 @@ O app checa o manifesto do [pocket-ota](https://github.com/lucaswilliameufrasio/
 lançamento, baixa o bundle quando há versão nova, confere o sha256 e grava em
 `Application Support/ota/main.hbc`. O binário nunca muda: só o bytecode Hermes viaja.
 
-<img src="./docs/ota-banner.png" width="320" alt="Faixa preta no topo: ATUALIZAÇÃO 1.2.0, baixada e verificada, com os botões depois e reabrir" />
-<img src="./docs/ota-aplicado.png" width="320" alt="Depois de reabrir, o subtítulo passa a dizer 'arraste ou toque · bundle novo', provando que o bundle novo está rodando no mesmo binário" />
+<img src="./docs/ota-banner.png" width="320" alt="Faixa preta no topo: ATUALIZAÇÃO 1.5.0, baixada e verificada, com os botões depois e reabrir" />
+<img src="./docs/ota-reaberto.png" width="320" alt="Depois de tocar em reabrir, a faixa some e o subtítulo vira 'arraste ou toque · bundle novo': mesmo binário, bundle novo, sem reabrir o app" />
+
+O caminho de "aplicar no próximo launch" também foi exercitado (`docs/ota-aplicado.png`). O toque em
+`reabrir` foi dado de verdade no simulador, via `serve-sim tap` — não é só o launch que troca de
+bundle: o runtime reinicia no lugar e o app remonta com o código novo.
+
+Um detalhe que só apareceu nesse teste: o reload deixava a **janela do runtime anterior** na tela,
+com a faixa antiga sobreposta. A correção está em `OtaLoader.showLauncher`, que esconde as janelas
+existentes antes de subir o runtime novo.
 
 - `Modules/Ota` (Nitro, Swift): `store(bytes:)` grava atômico, `installedVersion()`/`setInstalledVersion()`
   lembram qual bundle está no disco, `reload()` pede a reinicialização do runtime.

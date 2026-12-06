@@ -27,6 +27,14 @@ agendou o áudio (`play()` retorna esse tempo) e o pico da sessão. No simulador
 - Ao abrir, o app toca um fill curto (kick, clap, hat, crash) — é o "hello" da máquina e a prova de
   que o áudio subiu.
 
+## Toque real
+
+<img src="./docs/toque-real.png" width="320" alt="Pad SNARE tocado por um toque real no simulador: visor mostra snare e 6,14 ms" />
+
+O tap no pad foi dado de verdade no simulador (`serve-sim tap` em coordenadas normalizadas), não por
+harness interno: o visor passou a `snare · 6,14 ms` e o contador foi para `5 tocando` (4 do fill de
+abertura + 1 do dedo).
+
 ## O que ele demonstra no NitroUI
 
 - **Módulo nativo próprio** (`Modules/Pads`, publicado como `app-pads`): spec em Nitro, implementação
