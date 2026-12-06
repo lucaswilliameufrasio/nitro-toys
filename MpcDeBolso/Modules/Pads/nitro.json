@@ -1,0 +1,22 @@
+{
+  "environment": "bare",
+  "cxxNamespace": [
+    "app",
+    "pads"
+  ],
+  "apple": {
+    "moduleName": "Pads"
+  },
+  "android": {
+    "namespace": [
+      "app",
+      "pads"
+    ],
+    "cxxLibName": "Pads"
+  },
+  "ignorePaths": [
+    "**/node_modules",
+    "**/.build",
+    "**/.swiftpm"
+  ]
+}
