@@ -39,6 +39,13 @@ O que mudou além da pele:
 - MPC: 16 pads em quatro faixas (vermelho, âmbar, creme, preto) que invertem ao toque e crescem para
   preencher a face.
 
+## Release medido
+
+Números de build de release em [`docs/release.md`](./docs/release.md): **42 MB** de app universal
+(8,9 KB é o JS do app), **26–29 MB** de memória em repouso, e **1,4–1,6 s de splash branco** antes do
+primeiro frame — achado que aponta para o `UILaunchScreen` vazio no `Info.plist` e para a correção
+de uma linha que ainda não foi feita.
+
 ## Evidência coletada (simulador, não CI)
 
 - Builds: `** BUILD SUCCEEDED **` nos três; `bun run typecheck` (`tsc --noEmit`) limpo nos três.
