@@ -43,7 +43,7 @@ frame com a cor do canvas do app. Resolução: ±17 ms.
 | Racha | 1,93 s | 3,37 s | **1.433 ms** |
 | MPC | 1,97 s | 3,37 s | **1.400 ms** |
 
-## Achado: 1,4–1,6 s de tela branca
+## Achado (corrigido): 1,4–1,6 s de tela branca
 
 O app segura uma launch screen **branca** por quase um segundo e meio antes de pintar o primeiro
 frame creme. Isso é o "unstyled first paint" clássico, e a causa está no projeto nativo:
@@ -68,8 +68,20 @@ com um color asset `Canvas` = `#F7F1E4` no catálogo do projeto `ios/`. Isso nã
 performance: o tempo total até o primeiro frame continua o mesmo, mas a espera deixa de ser um
 flash branco e passa a ser o próprio corpo creme do aparelho — a transição fica contínua.
 
-**Não foi corrigido ainda** (mesma pergunta de escopo: o build de release foi medido, não
-alterado). É a próxima mudança de uma linha, seguida de um build de 4,5 min e da mesma medição.
+**Corrigido** com um asset catalog próprio (`ios/NitroUI/Assets.xcassets`): colorset `Canvas` e
+imageset `LaunchLogo` (o cata-vento da família, 160 pt), referenciados pelo `UILaunchScreen`. O
+projeto usa um *synchronized root group*, então a pasta entra no target sem editar o `.pbxproj`.
+
+Medição depois da correção (mesmo método, 20 fps):
+
+| | Antes | Depois |
+|---|---|---|
+| primeira tela | branca, 1,4–1,6 s | logo sobre creme, 1,75 s |
+| transição | corte seco do branco | fade de 0,3 s do logo para o app |
+
+O tempo total não caiu — o que mudou é o que se vê: a espera virou a marca, e o app pinta por baixo
+do mesmo logo, que dissolve. O overlay do app (`src/App.tsx`) desenha o **mesmo** PNG em 160 pt no
+centro, então o handoff não tem salto de posição nem de tamanho.
 
 ## O que estes números não dizem
 

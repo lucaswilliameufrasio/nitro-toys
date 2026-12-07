@@ -28,6 +28,15 @@ papel cartão, o visor preto e um único botão vermelho.
 - A roleta gira uma vez sozinha ao abrir, só para mostrar que está viva.
 - O visor mostra `GIROS · RENDERS` — o número de giros e quantas vezes o React re-renderizou.
 
+## Splash
+
+<img src="./docs/splash.png" width="320" alt="Launch screen: cata-vento da família sobre o creme, centralizado" />
+<img src="./docs/splash-fade.png" width="320" alt="No handoff, o logo dissolve sobre o app já pintado" />
+
+A launch screen do iOS é estática por definição — não dá para animar ali. A solução é fazer o
+primeiro frame do app desenhar o **mesmo** logo, no mesmo tamanho e posição, e então animar a saída
+dele. O resultado é uma transição contínua em vez de um flash.
+
 ## Atualização over-the-air
 
 O app checa o manifesto do [pocket-ota](https://github.com/lucaswilliameufrasio/pocket-ota) no

@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimationFrameScheduler } from 'nitro-ui-core'
 import {
+  AnimationCurve,
   GestureRecognizerState,
+  Image,
   PanGestureRecognizer,
   TapGestureRecognizer,
   Text,
@@ -9,6 +11,7 @@ import {
   type ViewRef,
   useSafeAreaInsets,
 } from 'nitro-ui-renderer'
+import launchLogo from './assets/launch-logo.png'
 import { color, radius, space, type } from './theme'
 import { CAN_RELOAD_IN_PLACE, applyNow, checkForUpdate, downloadUpdate, type UpdateInfo } from './ota'
 
@@ -43,6 +46,8 @@ export function App() {
   const [spinning, setSpinning] = useState(false)
   const [update, setUpdate] = useState<UpdateInfo | null>(null)
   const [updatePending, setUpdatePending] = useState(false)
+  const [booting, setBooting] = useState(true)
+  const overlay = useRef<ViewRef>(null)
 
   function spin(velocityX: number) {
     if (running.current || wheel.current === null) {
@@ -134,6 +139,27 @@ export function App() {
     }
   }, [])
 
+  useEffect(() => {
+    if (!booting) {
+      return
+    }
+    // The launch screen shows this same mark at the same size; fades it out so
+    // the handoff reads as a transition instead of a jump cut.
+    const timer = setTimeout(() => {
+      const view = overlay.current
+      if (view === null) {
+        setBooting(false)
+        return
+      }
+      const animator = view.animate(0.28, AnimationCurve.EaseOut, () => {
+        view.opacity = 0
+      })
+      animator.startAnimation()
+      setTimeout(() => setBooting(false), 300)
+    }, 140)
+    return () => clearTimeout(timer)
+  }, [booting])
+
   const dismissUpdate = useMemo(() => {
     const recognizer = new TapGestureRecognizer()
     recognizer.onTap = () => setUpdatePending(true)
@@ -155,15 +181,15 @@ export function App() {
   const chosen = winner === null ? null : NAMES[winner]
 
   return (
-    <View
-      layout={{
-        flex: 1,
-        paddingTop: safeArea.top + space.m,
-        paddingBottom: safeArea.bottom + space.m,
-        paddingHorizontal: space.xl,
-      }}
-      style={{ background: color.canvas }}
-    >
+    <View layout={{ flex: 1 }} style={{ background: color.canvas }}>
+      <View
+        layout={{
+          flex: 1,
+          paddingTop: safeArea.top + space.m,
+          paddingBottom: safeArea.bottom + space.m,
+          paddingHorizontal: space.xl,
+        }}
+      >
       {update !== null && !updatePending ? (
         <View
           layout={{
@@ -363,6 +389,25 @@ export function App() {
         </Text>
       </View>
 
+      </View>
+
+      {booting ? (
+        <View
+          ref={overlay}
+          layout={{
+            position: 'absolute',
+            left: 0,
+            top: 0,
+            right: 0,
+            bottom: 0,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+          style={{ background: color.canvas }}
+        >
+          <Image image={launchLogo} layout={{ width: 160, height: 160 }} />
+        </View>
+      ) : null}
     </View>
   )
 }
