@@ -7,13 +7,21 @@ build = 2
 
 [ios]
 bundle_id = "com.example.roletadebar"
-display_name = "RoletaDeBar"
+display_name = "Bar Roulette"
 
 [android]
 application_id = "com.example.roletadebar"
 namespace = "com.example.roletadebar"
-display_name = "RoletaDeBar"
+display_name = "Bar Roulette"
 
 [assets]
 mark = "ios/NitroUI/Assets.xcassets/LaunchLogo.imageset/launch-logo@3x.png"
 background = "#F7F1E4"
+
+[i18n]
+default = "en"
+locales = ["en", "pt-BR"]
+
+[i18n.names]
+en = "Bar Roulette"
+pt-BR = "Roleta de Bar"
