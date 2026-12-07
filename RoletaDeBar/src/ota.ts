@@ -12,10 +12,10 @@ export const OTA_CONFIG = {
   base: 'http://10.99.99.134:8080',
   app: 'roleta',
   platform: Platform.select({ ios: 'ios', android: 'android' }) ?? 'ios',
-  native: 1,
+  native: 2,
   channel: 'stable',
   /** Shipped version, baked at build time. OTA overrides it after the first update. */
-  version: '1.0.0',
+  version: '1.1.0',
 }
 
 /** iOS restarts the runtime in place; Android needs the app reopened. */
