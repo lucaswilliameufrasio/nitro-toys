@@ -48,12 +48,32 @@ export function manifestUrl(): string {
 }
 
 /**
+ * Best-effort launch counter. No identifier travels: only the platform, the
+ * installed version and the native build, which the server counts per day.
+ */
+export function reportAdoption(): void {
+  fetch(`${OTA_CONFIG.base}/v1/apps/${OTA_CONFIG.app}/telemetry`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      platform: OTA_CONFIG.platform,
+      version: installedVersion(),
+      native: OTA_CONFIG.native,
+    }),
+  }).catch(() => {
+    // Adoption is a nice-to-have; a failed ping must never disturb the app.
+  })
+}
+
+/**
  * Asks the server whether a newer bundle exists. Returns null when current.
  *
  * Throws instead of returning an update when the signature does not verify:
  * "no update" is a safe state, "an unverified update" is not.
  */
 export async function checkForUpdate(): Promise<UpdateInfo | null> {
+  reportAdoption()
+
   const response = await fetch(manifestUrl())
   if (response.status === 204) {
     return null
