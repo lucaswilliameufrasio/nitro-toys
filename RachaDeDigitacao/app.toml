@@ -1,0 +1,15 @@
+# Identidade do app. Edite aqui; `sinete verify` confere as superfícies.
+[app]
+name = "RachaDeDigitacao"
+slug = "rachadedigitacao"
+version = "1.0.0"
+build = 1
+
+[ios]
+bundle_id = "com.example.rachadedigitacao"
+display_name = "RachaDeDigitacao"
+
+[android]
+application_id = "com.example.rachadedigitacao"
+namespace = "com.example.rachadedigitacao"
+display_name = "RachaDeDigitacao"

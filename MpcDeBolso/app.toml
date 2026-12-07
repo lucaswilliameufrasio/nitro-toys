@@ -1,0 +1,15 @@
+# Identidade do app. Edite aqui; `sinete verify` confere as superfícies.
+[app]
+name = "MpcDeBolso"
+slug = "mpcdebolso"
+version = "1.0.0"
+build = 1
+
+[ios]
+bundle_id = "com.example.mpcdebolso"
+display_name = "MpcDeBolso"
+
+[android]
+application_id = "com.example.mpcdebolso"
+namespace = "com.example.mpcdebolso"
+display_name = "MpcDeBolso"

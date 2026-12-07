@@ -1,0 +1,15 @@
+# Identidade do app. Edite aqui; `sinete verify` confere as superfícies.
+[app]
+name = "RoletaDeBar"
+slug = "roletadebar"
+version = "1.0.0"
+build = 1
+
+[ios]
+bundle_id = "com.example.roletadebar"
+display_name = "RoletaDeBar"
+
+[android]
+application_id = "com.example.roletadebar"
+namespace = "com.example.roletadebar"
+display_name = "RoletaDeBar"
