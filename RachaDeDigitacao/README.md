@@ -35,6 +35,13 @@ corrida.
 - **Segure a frase por ~1 s** para ver uma demonstração automática (útil em máquina sem teclado).
 - `reiniciar` sorteia outra frase e zera o placar; a última corrida continua visível.
 
+## Splash
+
+<img src="./docs/splash.png" width="320" alt="Launch screen: cata-vento da família sobre o creme, centralizado" />
+
+O mesmo padrão dos outros dois apps: launch screen estática com o logo em 160 pt e overlay no
+primeiro frame com o mesmo PNG, que dissolve em 280 ms. Ver a skill `splash-screen`.
+
 ## O que ele demonstra no NitroUI
 
 - **`TextInput` controlado sem piscar**: o `onTextChanged` entrega o texto a cada tecla, incluindo

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Pads } from 'app-pads'
-import { TapGestureRecognizer, Text, View, useSafeAreaInsets } from 'nitro-ui-renderer'
+import { AnimationCurve, Image, TapGestureRecognizer, Text, View, useSafeAreaInsets, type ViewRef } from 'nitro-ui-renderer'
+import launchLogo from './assets/launch-logo.png'
 import { color, radius, space, type } from './theme'
 
 const PADS = ['kick', 'snare', 'hat', 'open', 'clap', 'tom1', 'tom2', 'rim', 'bell', 'bass', 'blip', 'zap', 'shaker', 'conga', 'crash', 'stab']
@@ -22,6 +23,28 @@ export function App() {
   const [maxMs, setMaxMs] = useState(0)
   const [ready, setReady] = useState(false)
   const [status, setStatus] = useState('motor parado')
+
+  const [booting, setBooting] = useState(true)
+  const overlay = useRef<ViewRef>(null)
+
+  useEffect(() => {
+    if (!booting) {
+      return
+    }
+    const timer = setTimeout(() => {
+      const view = overlay.current
+      if (view === null) {
+        setBooting(false)
+        return
+      }
+      const animator = view.animate(0.28, AnimationCurve.EaseOut, () => {
+        view.opacity = 0
+      })
+      animator.startAnimation()
+      setTimeout(() => setBooting(false), 300)
+    }, 140)
+    return () => clearTimeout(timer)
+  }, [booting])
 
   useEffect(() => {
     try {
@@ -81,10 +104,11 @@ export function App() {
   )
 
   return (
-    <View
-      layout={{
-        flex: 1,
-        paddingTop: safeArea.top + space.m,
+    <View layout={{ flex: 1 }} style={{ background: color.canvas }}>
+      <View
+        layout={{
+          flex: 1,
+          paddingTop: safeArea.top + space.m,
         paddingBottom: safeArea.bottom + space.m,
         paddingHorizontal: space.xl,
       }}
@@ -166,6 +190,25 @@ export function App() {
       <Text fontSize={type.micro} color={color.inkSoft} layout={{ marginTop: space.s }} numberOfLines={1} iosRenderer="core-text">
         {`pico ${maxMs.toFixed(2)} ms · ${status}`}
       </Text>
+      </View>
+
+      {booting ? (
+        <View
+          ref={overlay}
+          layout={{
+            position: 'absolute',
+            left: 0,
+            top: 0,
+            right: 0,
+            bottom: 0,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+          style={{ background: color.canvas }}
+        >
+          <Image image={launchLogo} layout={{ width: 160, height: 160 }} />
+        </View>
+      ) : null}
     </View>
   )
 }

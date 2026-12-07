@@ -1,14 +1,18 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   LongPressGestureRecognizer,
+  AnimationCurve,
+  Image,
   TapGestureRecognizer,
   Text,
   TextInput,
   View,
   useKeyboardInset,
   useSafeAreaInsets,
+  type ViewRef,
   type TextInputRef,
 } from 'nitro-ui-renderer'
+import launchLogo from './assets/launch-logo.png'
 import { color, radius, space, type } from './theme'
 
 const PHRASES = [
@@ -163,6 +167,28 @@ export function App() {
     }
   }
 
+  const [booting, setBooting] = useState(true)
+  const overlay = useRef<ViewRef>(null)
+
+  useEffect(() => {
+    if (!booting) {
+      return
+    }
+    const timer = setTimeout(() => {
+      const view = overlay.current
+      if (view === null) {
+        setBooting(false)
+        return
+      }
+      const animator = view.animate(0.28, AnimationCurve.EaseOut, () => {
+        view.opacity = 0
+      })
+      animator.startAnimation()
+      setTimeout(() => setBooting(false), 300)
+    }, 140)
+    return () => clearTimeout(timer)
+  }, [booting])
+
   useEffect(() => {
     if (!DEMO_ON_OPEN) {
       return
@@ -192,10 +218,11 @@ export function App() {
   ]
 
   return (
-    <View
-      layout={{
-        flex: 1,
-        paddingTop: safeArea.top + space.m,
+    <View layout={{ flex: 1 }} style={{ background: color.canvas }}>
+      <View
+        layout={{
+          flex: 1,
+          paddingTop: safeArea.top + space.m,
         paddingBottom: safeArea.bottom + keyboardInset + space.m,
         paddingHorizontal: space.xl,
       }}
@@ -392,6 +419,25 @@ export function App() {
           reiniciar
         </Text>
       </View>
+      </View>
+
+      {booting ? (
+        <View
+          ref={overlay}
+          layout={{
+            position: 'absolute',
+            left: 0,
+            top: 0,
+            right: 0,
+            bottom: 0,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+          style={{ background: color.canvas }}
+        >
+          <Image image={launchLogo} layout={{ width: 160, height: 160 }} />
+        </View>
+      ) : null}
     </View>
   )
 }

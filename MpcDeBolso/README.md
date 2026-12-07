@@ -35,6 +35,13 @@ O tap no pad foi dado de verdade no simulador (`serve-sim tap` em coordenadas no
 harness interno: o visor passou a `snare · 6,14 ms` e o contador foi para `5 tocando` (4 do fill de
 abertura + 1 do dedo).
 
+## Splash
+
+<img src="./docs/splash.png" width="320" alt="Launch screen: cata-vento da família sobre o creme, centralizado" />
+
+O mesmo padrão dos outros dois apps: launch screen estática com o logo em 160 pt e overlay no
+primeiro frame com o mesmo PNG, que dissolve em 280 ms. Ver a skill `splash-screen`.
+
 ## O que ele demonstra no NitroUI
 
 - **Módulo nativo próprio** (`Modules/Pads`, publicado como `app-pads`): spec em Nitro, implementação
