@@ -43,17 +43,25 @@ O app checa o manifesto do [pocket-ota](https://github.com/lucaswilliameufrasio/
 lançamento, baixa o bundle quando há versão nova, confere o sha256 e grava em
 `Application Support/ota/main.hbc`. O binário nunca muda: só o bytecode Hermes viaja.
 
-<img src="./docs/ota-banner.png" width="320" alt="Faixa preta no topo: ATUALIZAÇÃO 1.5.0, baixada e verificada, com os botões depois e reabrir" />
-<img src="./docs/ota-reaberto.png" width="320" alt="Depois de tocar em reabrir, a faixa some e o subtítulo vira 'arraste ou toque · bundle novo': mesmo binário, bundle novo, sem reabrir o app" />
+<img src="./docs/ota-banner.png" width="320" alt="Faixa preta no topo: ATUALIZAÇÃO 1.6.0, baixada e verificada, com os botões depois e reabrir" />
+<img src="./docs/ota-reaberto.png" width="320" alt="Depois de reabrir: a faixa sumiu e o app está na 1.6.0 — mesmo binário, bundle novo" />
 
 Android usa o mesmo contrato e o mesmo `src/ota.ts`. Como o runtime não expõe reinício de runtime,
 a faixa troca o botão por `entendi` e o texto por "aplica ao reabrir o app":
 
-<img src="./docs/ota-android-banner.png" width="320" alt="Emulador Android: faixa ATUALIZAÇÃO 1.2.0, aplica ao reabrir o app, botão entendi" />
-<img src="./docs/ota-android-aplicado.png" width="320" alt="Depois de fechar e abrir: subtítulo arraste · bundle android v2, faixa sumiu" />
+<img src="./docs/ota-android-banner.png" width="320" alt="Emulador Android: faixa ATUALIZAÇÃO 1.6.0, aplica ao reabrir o app, botão entendi" />
+<img src="./docs/ota-android-aplicado.png" width="320" alt="Depois de fechar e abrir: faixa sumiu, app na 1.6.0" />
+
+O manifesto vem **assinado** (Ed25519) e a chave pública está fixada em `TRUSTED_KEYS` no `src/ota.ts`.
+Um manifesto sem assinatura válida não vira "sem atualização": vira recusa, e o app continua na versão
+que já tinha. A verificação e o formato do payload estão em `Modules/Ota/src/manifest.ts`, com o mesmo
+vetor assinado pelo servidor nos testes (`bun test` no `Modules/Ota`).
 
 No Android o gancho é o `MainActivity.evaluateAppBundle`, que carrega o arquivo guardado com
-`JSRuntime.evaluateFile` e cai no asset do APK quando não há update. Esse método não existe no
+`JSRuntime.evaluateFile` e cai no asset do APK quando não há update — ou quando o arquivo guardado não
+abre. Isso não é teórico: um bundle compilado contra outro framework derrubava o processo antes de
+existir UI (`FATAL EXCEPTION … Rebuild the app and its bytecode`), sem chance de baixar a correção.
+Agora o loader descarta o arquivo, loga e segue com o bundle embutido. Esse método não existe no
 runtime 0.4: vem do patch local em `patches/nitro-ui-runtime@0.4.0.patch` (quatro linhas, candidato
 a upstream). O acesso em texto claro ao servidor local fica restrito ao host no
 `network_security_config.xml`.

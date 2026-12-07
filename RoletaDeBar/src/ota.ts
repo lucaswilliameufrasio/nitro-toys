@@ -1,4 +1,4 @@
-import { Ota } from 'app-ota'
+import { Ota, verifyManifest, type Manifest } from 'app-ota'
 import { Platform } from 'nitro-ui-core'
 
 /**
@@ -21,14 +21,19 @@ export const OTA_CONFIG = {
 /** iOS restarts the runtime in place; Android needs the app reopened. */
 export const CAN_RELOAD_IN_PLACE = OTA_CONFIG.platform === 'ios'
 
-export type UpdateInfo = {
-  version: string
-  sha256: string
-  size: number
-  url: string
-  mandatory: boolean
-  notes: string
+/**
+ * Public half of the server's Ed25519 key, pinned in the binary.
+ *
+ * `GET /v1/signing-key` prints it. A manifest whose signature does not verify
+ * against one of these keys is refused, so a compromised origin or a tampered
+ * CDN cannot push bytecode: it would need the private key, which never leaves
+ * the server. Rotating the key means shipping a build that pins both ids.
+ */
+export const TRUSTED_KEYS: Record<string, string> = {
+  k1: 'uXpRNE80MnxI+1WhV33vIX1NsDH96xlIFrspTAyuXNg=',
 }
+
+export type UpdateInfo = Manifest
 
 const ota = new Ota()
 
@@ -42,7 +47,12 @@ export function manifestUrl(): string {
   return `${OTA_CONFIG.base}/v1/apps/${OTA_CONFIG.app}/manifest/${OTA_CONFIG.platform}?${query}`
 }
 
-/** Asks the server whether a newer bundle exists. Returns null when current. */
+/**
+ * Asks the server whether a newer bundle exists. Returns null when current.
+ *
+ * Throws instead of returning an update when the signature does not verify:
+ * "no update" is a safe state, "an unverified update" is not.
+ */
 export async function checkForUpdate(): Promise<UpdateInfo | null> {
   const response = await fetch(manifestUrl())
   if (response.status === 204) {
@@ -51,7 +61,16 @@ export async function checkForUpdate(): Promise<UpdateInfo | null> {
   if (!response.ok) {
     throw new Error(`manifest ${response.status}`)
   }
-  return (await response.json()) as UpdateInfo
+  const manifest = (await response.json()) as UpdateInfo
+  const verdict = verifyManifest(manifest, TRUSTED_KEYS, {
+    app: OTA_CONFIG.app,
+    platform: OTA_CONFIG.platform,
+    channel: OTA_CONFIG.channel,
+  })
+  if (!verdict.ok) {
+    throw new Error(`manifest signature rejected: ${verdict.reason}`)
+  }
+  return manifest
 }
 
 /** Downloads, verifies and stores the bundle. Returns the path on disk. */
