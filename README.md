@@ -86,6 +86,16 @@ bun run start          # dev server
 bun run nitro-ui ios --device 4642F4EE-150E-4144-8EFE-B94B6D20C4E0
 ```
 
+## Gate de identidade
+
+`sinete verify` roda no pre-commit (`scripts/git-hooks/pre-commit`), então divergência de nome, id ou
+versão não entra no histórico:
+
+```sh
+git config core.hooksPath scripts/git-hooks   # uma vez por clone
+mise run identity                             # checagem sob demanda
+```
+
 ## Versões
 
 Pinadas em `mise.toml` e no projeto nativo. Fonte: upstream consultado em 2026-12-06.

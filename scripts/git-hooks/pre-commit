@@ -1,0 +1,24 @@
+#!/bin/sh
+# Blocks a commit when any app's identity diverges from its sinete-app.toml.
+# Enable once per clone: git config core.hooksPath scripts/git-hooks
+set -u
+
+root=$(git rev-parse --show-toplevel)
+
+if ! command -v sinete >/dev/null 2>&1; then
+  echo "identity: sinete não está no PATH — cargo install --path ../sinete"
+  exit 1
+fi
+
+status=0
+for app in RoletaDeBar RachaDeDigitacao MpcDeBolso; do
+  [ -f "$root/$app/sinete-app.toml" ] || continue
+  output=$(cd "$root/$app" && sinete verify . 2>&1)
+  if [ $? -ne 0 ]; then
+    echo "$output" | sed 's/^/  /'
+    echo "identity: $app divergiu do sinete-app.toml"
+    status=1
+  fi
+done
+
+exit $status
