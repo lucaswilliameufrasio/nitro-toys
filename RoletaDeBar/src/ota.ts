@@ -1,6 +1,8 @@
 import { Ota, verifyManifest, type Manifest } from 'app-ota'
 import { Platform } from 'nitro-ui-core'
 
+import { TRUSTED_KEYS } from './ota-keys'
+
 /**
  * OTA client for the local Pocket OTA server.
  *
@@ -22,16 +24,11 @@ export const OTA_CONFIG = {
 export const CAN_RELOAD_IN_PLACE = OTA_CONFIG.platform === 'ios'
 
 /**
- * Public half of the server's Ed25519 key, pinned in the binary.
- *
- * `GET /v1/signing-key` prints it. A manifest whose signature does not verify
- * against one of these keys is refused, so a compromised origin or a tampered
- * CDN cannot push bytecode: it would need the private key, which never leaves
- * the server. Rotating the key means shipping a build that pins both ids.
+ * The pinned key lives in `src/ota-keys.ts`, which is gitignored: a clone must
+ * not trust a server it has never talked to. An empty map refuses every update,
+ * which is the safe default; `scripts/ota-keys.sh` copies the example when the
+ * file is missing.
  */
-export const TRUSTED_KEYS: Record<string, string> = {
-  k1: 'uXpRNE80MnxI+1WhV33vIX1NsDH96xlIFrspTAyuXNg=',
-}
 
 export type UpdateInfo = Manifest
 

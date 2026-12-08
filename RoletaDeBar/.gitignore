@@ -8,3 +8,6 @@ android/.kotlin/
 android/local.properties
 android/**/build/
 android/**/.cxx/
+
+# Trust anchors are local configuration; see src/ota-keys.example.ts.
+src/ota-keys.ts

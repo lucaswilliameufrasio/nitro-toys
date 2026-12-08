@@ -16,10 +16,11 @@
   "type": "module",
   "scripts": {
     "postinstall": "nitro-ui prepare",
-    "start": "nitro-ui start",
-    "ios": "nitro-ui ios",
-    "android": "nitro-ui android",
-    "typecheck": "tsc --noEmit"
+    "start": "sh scripts/ota-keys.sh && nitro-ui start",
+    "ios": "sh scripts/ota-keys.sh && nitro-ui ios",
+    "android": "sh scripts/ota-keys.sh && nitro-ui android",
+    "typecheck": "sh scripts/ota-keys.sh && tsc --noEmit",
+    "keys": "sh scripts/ota-keys.sh"
   },
   "devDependencies": {
     "@types/react": "19.3.0",

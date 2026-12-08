@@ -52,7 +52,16 @@ a faixa troca o botão por `entendi` e o texto por "aplica ao reabrir o app":
 <img src="./docs/ota-android-banner.png" width="320" alt="Emulador Android: faixa ATUALIZAÇÃO 1.6.0, aplica ao reabrir o app, botão entendi" />
 <img src="./docs/ota-android-aplicado.png" width="320" alt="Depois de fechar e abrir: faixa sumiu, app na 1.6.0" />
 
-O manifesto vem **assinado** (Ed25519) e a chave pública está fixada em `TRUSTED_KEYS` no `src/ota.ts`.
+O manifesto vem **assinado** (Ed25519) e a chave pública fica em `src/ota-keys.ts`, que é **ignorado
+pelo git** — um clone não deve confiar num servidor que nunca viu. Copie o exemplo e preencha:
+
+```sh
+cp src/ota-keys.example.ts src/ota-keys.ts   # o script abaixo faz isso se faltar
+curl -s http://SEU-HOST:8080/v1/signing-key  # pegue o publicKey
+```
+
+`scripts/ota-keys.sh` roda antes de `start`/`ios`/`android`/`typecheck`: sem o arquivo local ele cria
+o mapa vazio, e o app recusa toda atualização em vez de confiar em qualquer coisa.
 Um manifesto sem assinatura válida não vira "sem atualização": vira recusa, e o app continua na versão
 que já tinha. A verificação e o formato do payload estão em `Modules/Ota/src/manifest.ts`, com o mesmo
 vetor assinado pelo servidor nos testes (`bun test` no `Modules/Ota`).
