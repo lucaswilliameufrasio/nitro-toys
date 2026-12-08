@@ -7,3 +7,12 @@ Pods/
 *.mov
 .DS_Store
 .ref/
+
+# Chaves de release e perfis nunca entram no repositório. Os `debug.keystore`
+# dos apps ficam versionados de propósito: são a chave de debug pública do
+# Android, e sem eles o build de debug de quem clona não assina.
+*.jks
+*.p12
+*.p8
+*.mobileprovision
+*.provisionprofile

@@ -41,10 +41,11 @@ O que mudou além da pele:
 
 ## Release medido
 
-Números de build de release em [`docs/release.md`](./docs/release.md): **42 MB** de app universal
-(8,9 KB é o JS do app), **26–29 MB** de memória em repouso, e **1,4–1,6 s de splash branco** antes do
-primeiro frame — achado que aponta para o `UILaunchScreen` vazio no `Info.plist` e para a correção
-de uma linha que ainda não foi feita.
+Números de build de release em [`docs/release.md`](./docs/release.md): **42 MB** de app universal e
+**26–29 MB** de memória em repouso. O primeiro build tinha **1,4–1,6 s de splash branco** antes do
+primeiro frame, porque o `UILaunchScreen` estava vazio; hoje a espera mostra o logo sobre o creme e
+dissolve no primeiro frame do app, sem flash. O JS do app era 8,9 KB no primeiro build e tem
+**76 KB** agora, por causa da verificação Ed25519 do manifesto OTA.
 
 ## Evidência coletada (simulador, não CI)
 
@@ -65,25 +66,26 @@ de uma linha que ainda não foi feita.
 
 ### Limites honestos
 
-- **Sem injeção de toque/teclado** neste Mac (`simctl` não injeta toque; `System Events` está sem
-  permissão de automação). Arrastar a roleta, tocar nos pads e digitar de verdade **não foram
-  exercitados**: a digitação foi pelo replay interno, os pads pelo fill de abertura, o giro pelo
-  auto-spin.
+- **Sem injeção de arrasto/teclado** neste Mac (`simctl` não injeta toque; `System Events` está sem
+  permissão de automação). Arrastar a roleta e digitar de verdade **não foram exercitados**: a
+  digitação foi pelo replay interno, o giro pelo auto-spin. Toque de um ponto funciona (`serve-sim
+  tap`) e foi usado no `reabrir` do OTA e no pad `SNARE`.
 - **Áudio não foi capturado**: `simctl recordVideo` grava só vídeo. A prova é o estado do grafo
   (`engine.isRunning`, `player.isPlaying`), não a escuta.
 - **Android não implementado** em `Modules/Pads` (só existe a implementação Swift).
 - Contraste medido nos pares novos: `ink`/`canvas` 15:1, `onPrimary`/`primary` 4,8:1,
   `inkSoft`/`canvas` 5,3:1, `lcdSoft`/`lcd` 4,6:1.
-- Nada foi commitado, publicado, assinado, empacotado ou enviado para conta de desenvolvedor.
+- O código está neste repositório; nada foi assinado, empacotado ou enviado para conta de
+  desenvolvedor/loja.
 
 ## Rodar
 
 No Mac mini (Apple Silicon, Xcode 27), um app por vez na porta 8081:
 
 ```sh
-cd ~/projects/nitro-toys/RoletaDeBar   # ou RachaDeDigitacao, MpcDeBolso
+cd RoletaDeBar   # ou RachaDeDigitacao, MpcDeBolso
 bun run start          # dev server
-bun run nitro-ui ios --device 4642F4EE-150E-4144-8EFE-B94B6D20C4E0
+bun run nitro-ui ios --device <UDID>   # `xcrun simctl list devices booted`
 ```
 
 ## Gate de identidade
@@ -115,12 +117,3 @@ Pinadas em `mise.toml` e no projeto nativo. Fonte: upstream consultado em 2026-1
 mise install   # bun, node, java
 ```
 
-## Hashes dos fontes
-
-```
-791ad4dc RoletaDeBar/src/App.tsx
-0afe135e RachaDeDigitacao/src/App.tsx
-96995139 MpcDeBolso/src/App.tsx
-c22a793b RoletaDeBar/src/theme.ts   (idêntico nos três apps)
-9779bfa5 MpcDeBolso/Modules/Pads/ios/HybridPads.swift
-```
